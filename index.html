@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranger Things Mobile Dashboard</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Benguiat:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --stranger-red: #cc0000;
+            --stranger-black: #050505;
+        }
+
+        @font-face {
+            font-family: 'StrangerFont';
+            src: url('https://fonts.cdnfonts.com/s/15007/ITC%20Benguiat%20W01%20Bold.woff') format('woff');
+        }
+
+        body {
+            background-color: var(--stranger-black);
+            color: white;
+            font-family: 'Benguiat', serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #1a0000 0%, #050505 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Upside Down Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            filter: blur(1px);
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) translateX(0); opacity: 0; }
+            50% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) translateX(30px); opacity: 0; }
+        }
+
+        /* Full Width Poster Styling */
+        .main-poster-wrapper {
+            width: 100%;
+            position: relative;
+            z-index: 10;
+            border-bottom: 2px solid var(--stranger-red);
+            box-shadow: 0 10px 30px rgba(204, 0, 0, 0.3);
+            background: #000;
+        }
+
+        .main-poster img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Clock Widget Overlay */
+        .widget-card {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(204, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 15px;
+            width: 90%;
+            backdrop-filter: blur(12px);
+            margin-top: -30px; 
+            margin-bottom: 25px;
+            z-index: 20;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+        }
+
+        /* Character Slider Section */
+        .slider-wrapper {
+            width: 90%;
+            z-index: 10;
+            margin-bottom: 30px;
+        }
+
+        .slider-container {
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            border: 1px solid #333;
+        }
+
+        .slider-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .char-slide {
+            min-width: 100%;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .char-card {
+            width: 100%;
+            aspect-ratio: 1/1;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .char-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .char-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.95));
+            padding: 20px;
+            text-align: center;
+        }
+
+        .char-name {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--stranger-red);
+        }
+
+        .hero-label {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--stranger-red);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--stranger-red);
+            z-index: 30;
+        }
+
+        .loading-shimmer {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #111 25%, #222 50%, #111 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+        }
+
+        @keyframes shimmer {
+            from { background-position: 200% 0; }
+            to { background-position: -200% 0; }
+        }
+
+        /* Mobile Bottom Dock */
+        .dock {
+            position: fixed;
+            bottom: 20px;
+            left: 5%;
+            right: 5%;
+            display: flex;
+            justify-content: space-around;
+            padding: 18px;
+            background: rgba(10, 10, 10, 0.95);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .dock-icon {
+            color: var(--stranger-red);
+            opacity: 0.8;
+            transition: 0.3s;
+        }
+
+        .slider-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: #333;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background: var(--stranger-red);
+            width: 18px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <!-- Poster Section -->
+    <div class="main-poster-wrapper" id="mainPosterContainer">
+        <div class="loading-shimmer" style="aspect-ratio: 16/9;"></div>
+    </div>
+
+    <!-- Clock Widget Section -->
+    <div class="widget-card text-center">
+        <div id="clock" class="text-5xl font-bold tracking-tighter text-white">00:00</div>
+        <div id="date" class="text-[10px] uppercase tracking-[0.4em] text-red-600 mt-2 font-bold">November 6, 1983</div>
+    </div>
+
+    <!-- Character Carousel -->
+    <div class="slider-wrapper">
+        <h2 class="text-[9px] uppercase tracking-[0.5em] text-gray-500 mb-4 font-bold text-center">Party Members</h2>
+        
+        <div class="slider-container">
+            <div class="slider-track" id="sliderTrack">
+                <div class="char-slide">
+                    <div class="char-card"><div class="loading-shimmer"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slider-dots" id="sliderDots"></div>
+    </div>
+
+    <div class="h-28"></div>
+
+    <!-- Navigation Dock -->
+    <nav class="dock">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-icon"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-icon"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-icon"><circle cx="12" cy="12" r="10"></circle><line x1="2" x2="22" y1="12" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dock-icon"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    </nav>
+
+    <script>
+        const apiKey = ""; 
+        let currentIndex = 0;
+        let totalSlides = 0;
+
+        // Function to handle retries for API calls
+        async function fetchWithRetry(url, options, retries = 5, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return await response.json();
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                }
+                await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').textContent = h + ":" + m;
+            const options = { month: 'long', day: 'numeric', year: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', options);
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        async function generateMainPoster() {
+            const posterPrompt = "A cinematic ultra-high-quality 80s cartoon style Stranger Things poster. Features Vecna, Eleven, and the whole crew. Deep red and black theme. ONLY the text 'STRANGER THINGS' in red. No other text. Edge to edge wide composition.";
+            try {
+                const data = await fetchWithRetry(https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ instances: { prompt: posterPrompt }, parameters: { sampleCount: 1 } })
+                });
+                const imgUrl = data:image/png;base64,${data.predictions[0].bytesBase64Encoded};
+                document.getElementById('mainPosterContainer').innerHTML = <img src="${imgUrl}" alt="Stranger Things Poster">;
+            } catch (e) { console.error("Poster Generation Failed"); }
+        }
+
+        async function loadCharacters() {
+            const characters = [
+                { name: "You (Hero)", p: "A heroic young 80s boy cartoon, member of the stranger things party, 80s retro comic book art style" },
+                { name: "Eleven", p: "Cartoon Eleven Stranger Things, 80s comic style, holding hand out" },
+                { name: "Vecna", p: "Dark scary Vecna cartoon, 80s comic art style, menacing" },
+                { name: "Dustin", p: "Cartoon Dustin Henderson, iconic cap, smile, 80s comic art" },
+                { name: "Max", p: "Cartoon Max Mayfield, red hair, headphones, retro style" },
+                { name: "Steve", p: "Cartoon Steve Harrington, 80s hair, nail bat, cool pose" }
+            ];
+
+            const track = document.getElementById('sliderTrack');
+            const dotsContainer = document.getElementById('sliderDots');
+            track.innerHTML = '';
+            dotsContainer.innerHTML = '';
+            totalSlides = characters.length;
+
+            for (let i = 0; i < characters.length; i++) {
+                const char = characters[i];
+                const dot = document.createElement('div');
+                dot.className = dot ${i === 0 ? 'active' : ''};
+                dotsContainer.appendChild(dot);
+
+                try {
+                    const data = await fetchWithRetry(https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ instances: { prompt: char.p }, parameters: { sampleCount: 1 } })
+                    });
+                    const imgUrl = data:image/png;base64,${data.predictions[0].bytesBase64Encoded};
+                    
+                    const slide = document.createElement('div');
+                    slide.className = 'char-slide';
+                    slide.innerHTML = `
+                        ${char.name.includes('You') ? '<div class="hero-label">Hero</div>' : ''}
+                        <div class="char-card">
+                            <img src="${imgUrl}" alt="${char.name}">
+                        </div>
+                        <div class="char-overlay">
+                            <div class="char-name">${char.name}</div>
+                        </div>
+                    `;
+                    track.appendChild(slide);
+                } catch (e) { console.error("Char Load Error: " + char.name); }
+            }
+            setInterval(autoSlide, 2000);
+        }
+
+        function autoSlide() {
+            if (totalSlides === 0) return;
+            currentIndex = (currentIndex + 1) % totalSlides;
+            const track = document.getElementById('sliderTrack');
+            const dots = document.querySelectorAll('.dot');
+            track.style.transform = translateX(-${currentIndex * 100}%);
+            dots.forEach((dot, idx) => dot.classList.toggle('active', idx === currentIndex));
+        }
+
+        // Generate particle background effect
+        const particleContainer = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 4 + 2 + 'px';
+            p.style.width = size; p.style.height = size;
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = Math.random() * 100 + 'vh';
+            p.style.animationDelay = Math.random() * 15 + 's';
+            particleContainer.appendChild(p);
+        }
+
+        window.onload = () => {
+            generateMainPoster();
+            loadCharacters();
+        };
+    </script>
+</body>
+</html>
